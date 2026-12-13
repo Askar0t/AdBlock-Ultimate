@@ -1,10 +1,13 @@
 {
   "name": "adblock-ultimate",
-  "version": "1.0.0-alpha.1",
+  "version": "1.0.0-alpha.6",
   "private": true,
   "scripts": {
     "build": "node scripts/build.cjs",
-    "test": "node tests/test.cjs"
+    "test": "node tests/test.cjs",
+    "build:v6": "node scripts/build-adaptive-v6.cjs",
+    "check:v6": "node scripts/build-adaptive-v6.cjs --check",
+    "test:all": "node tests/test.cjs && node tests/adaptive.test.cjs && node tests/adaptive-v3.test.cjs && node tests/adaptive-v4.test.cjs && node tests/adaptive-v5.test.cjs && node tests/adaptive-v6.test.cjs"
   },
   "engines": {
     "node": ">=18"

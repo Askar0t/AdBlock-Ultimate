@@ -50,3 +50,7 @@ Memoria de calidad por sesión y métricas locales; alpha.3 conservada como refe
 ## Adaptive alpha.5
 
 Recuperación conservadora y diagnóstico ampliado. Ver [guía de alpha.5](docs/ALPHA5.md). Alpha.4 conservada como respaldo.
+
+## Adaptive alpha.6
+
+Correcciones de solicitudes, diagnóstico y VOD; runner de regresión. Ver [guía de alpha.6](docs/ALPHA6.md).

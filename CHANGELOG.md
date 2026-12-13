@@ -27,3 +27,8 @@
 
 - Alpha.4 validada inicialmente por el usuario. Recuperación suave restringida a cortes sin alternativas 360p ni contaminación observada; estadísticas de recuperación, contaminación y resolución visible, diagnóstico CSAI por transporte.
 - 32 nuevas aserciones sintéticas; validación real pendiente.
+
+## 1.0.0-alpha.6 — experimental (2026-12-13)
+
+- Corrección del hook GraphQL ante entradas incompletas y JSON inválido, clasificación exacta CSAI/VOD, contadores VOD locales y saneamiento de métricas.
+- Conserva el motor de alpha.5 y añade un runner histórico de regresión. 41 comprobaciones nuevas con fixtures; pruebas Node y VOD real pendientes.
