@@ -108,7 +108,7 @@ adblock-ultimate.js text/javascript
         scope.ForceAccessTokenPlayerType = 'popout';
         scope.PreferLowQualityBackup = true;// Hybrid safety net for SSAI-heavy breaks: sticky escape hatch (fires after ~8s stuck in all-stripped state) + autoplay (360p) as last-resort backup when all Source types are ad-laden. Default on; set twitchAdSolutions_preferLowQualityBackup=false to disable.
         scope.FastAutoplayFirstTry = true;// Prepend autoplay (360p) to the iteration when the prior break exhausted all 4 Source types — saves ~1.5s of probe buffering on every break. Auto-resets on Source-tier recovery. Default on as of v67.1.0 (every observed channel is CSAI-only-but-marked). Opt-out: twitchAdSolutions_fastAutoplayFirstTry=false.
-        scope.LowQualityFirst = false;// Fork default: on ad detect probe autoplay (360p) before every Source type, so ad breaks play at 360p with sound instead of a freeze while ad-laden Source backups are probed one by one. Falls through to Source types if autoplay itself is ad-laden. Opt-out: twitchAdSolutions_lowQualityFirst=false
+        scope.LowQualityFirst = false;// ABU quality-first default; legacy optional behavior: on ad detect probe autoplay (360p) before every Source type, so ad breaks play at 360p with sound instead of a freeze while ad-laden Source backups are probed one by one. Falls through to Source types if autoplay itself is ad-laden. Opt-out: twitchAdSolutions_lowQualityFirst=false
         scope.AlignBackupSequence = true;// Fork default: renumber the committed backup playlist's #EXT-X-MEDIA-SEQUENCE onto the native numbering (matched by PROGRAM-DATE-TIME). A backup numbered below native is treated by the player as already played, so nothing is appended until its numbers pass native: 10-30s freeze at ad start. Opt-out: twitchAdSolutions_alignBackupSequence=false
         scope.BackupSwapFirst = true;// On ad detect, immediately swap to a backup player-type m3u8 (TTV-AB-style). Avoids MediaSource mixing from strip activity — fewer loading circles in field. Cost: extra fetches on every ad break. Default on; set twitchAdSolutions_backupSwapFirst=false to disable.
         scope.DisableAdSpoofing = true;// Default OFF (was ON through v68.2.0). The always-100%-watched + audible + visible spoof beacon pattern may itself fingerprint as anomalous and trigger detection escalation (CSAI reaching the committed backup). Spoof-accepted does NOT prove not-fingerprinted. Opt in via twitchAdSolutions_disableAdSpoofing=false.
@@ -1776,7 +1776,7 @@ adblock-ultimate.js text/javascript
                 // (GosuDRM TTV-AB v8.0.0 field finding on this same spoof code.)
                 setTimeout(() => notifyAdComplete(textStr, streamInfo), 0);
             }
-            if (!streamInfo.IsMidroll) {
+            if (!DisableAdSpoofing && !streamInfo.IsMidroll) {
                 const lines = textStr.split(/\r?\n/);
                 for (let i = 0; i < lines.length; i++) {
                     const line = lines[i];
@@ -2671,7 +2671,8 @@ adblock-ultimate.js text/javascript
                         streamInfo.LastPlayerReload = Date.now();
                         if (!streamInfo.ReloadTimestamps) streamInfo.ReloadTimestamps = [];
                         streamInfo.ReloadTimestamps.push(Date.now());
-                        const abuSoft = SoftReloadNoStrip && !abuModifiedMaster && !isEnhanced && hasLiveSegments && ['site','site-PS4','site-android','popout','embed'].includes(streamInfo.LastCommittedBackupPlayerType);
+                        const abuEndCodec = videoCodecFamily(streamInfo.Urls[url]?.Codecs || '');
+                        const abuSoft = SoftReloadNoStrip && !abuModifiedMaster && abuEndCodec === 'avc' && hasLiveSegments && ['site','site-PS4','site-android','popout','embed'].includes(streamInfo.LastCommittedBackupPlayerType);
                         console.log('[ABU] No-strip recovery: ' + (abuSoft ? 'soft' : 'hard (quality/codec/stream safety)'));
                         postMessage({ key: 'ReloadPlayer', kind: abuSoft ? 'post-ad' : 'early' });
                     }
@@ -4603,7 +4604,7 @@ adblock-ultimate.js text/javascript
         const lsDisableAdSpoofing = localStorage.getItem('twitchAdSolutions_disableAdSpoofing');
         if (lsDisableAdSpoofing === 'false') {
             DisableAdSpoofing = true; // ABU: never enable synthetic ad completion.
-            console.log('[AD DEBUG] AdSpoofing enabled via localStorage opt-in — firing GQL ad-tracking beacons');
+            console.info('[ABU] Ignoring legacy ad-spoofing opt-in; synthetic ad completion stays disabled');
         }
         const lsRecoverFromSilentMute = localStorage.getItem('twitchAdSolutions_recoverFromSilentMute');
         if (lsRecoverFromSilentMute === 'false') {

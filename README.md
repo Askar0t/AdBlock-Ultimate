@@ -34,3 +34,7 @@ Con clon local, `git pull --ff-only`, luego actualizar recursos de uBO y recarga
 Node.js 18+ únicamente para compilar y comprobar: `node scripts/build.cjs`, `node tests/test.cjs`. No requiere npm install. Los archivos vendor/ son snapshots con licencia MIT, sources.json registra commits y hashes de blob. Editar el constructor, no dist directamente. Revisión manual de upstream y actualización consciente de hashes; nunca ejecutar actualizaciones remotas automáticamente.
 
 Consulta [procedencia](THIRD_PARTY_NOTICES.md), [pruebas reales](docs/TESTING.md), [instalación alternativa](docs/INSTALL.md) e [historial](CHANGELOG.md).
+
+## Experimental: ABU Adaptive alpha.2
+
+Esta rama contiene el nuevo recurso `dist/adblock-ultimate-adaptive.js`. Los dos motores alpha.1 se mantienen sin cambios. Ver [instalación y pruebas de alpha.2](docs/ADAPTIVE.md). No sustituye main hasta validar la reproducción real.

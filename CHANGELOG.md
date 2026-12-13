@@ -5,3 +5,8 @@
 - Identidad ABU, protección de duplicados, interruptor local y aviso de motor.
 - Eliminada la invocación de actualización remota de Helli24.
 - Constructor reproducible y pruebas estáticas/de guardas. Validación en Twitch pendiente.
+
+## 1.0.0-alpha.2 — experimental (2026-12-13)
+
+- Base Continuidad; prioridad de calidad adaptativa, alineación inicial protegida, recuperación suave solo en AVC sin stripping y condiciones compatibles, diagnóstico de visibilidad, aviso ABU en español y política VOD limitada.
+- Se conserva alpha.1 como respaldo. Validación real pendiente.

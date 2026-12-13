@@ -16,3 +16,7 @@ const runTests=function(js, URLImpl) {
  eq(/^\s*checkForUpdate\(\);/m.test(js),false,"update call");return count;
 };
 console.log('[OK] '+runTests(js,URL)+' fixtures; native URL parser');
+
+const expr=js.match(/const abuSoft = ([^\n;]+);/)[1];const soft=new Function('SoftReloadNoStrip','abuModifiedMaster','abuEndCodec','hasLiveSegments','streamInfo','return '+expr);
+for(const [flag,modified,codec,live,type,expected] of [[true,false,"avc",true,"site-PS4",true],[true,false,"avc",true,"autoplay",false],[true,false,"hevc",true,"site",false],[true,false,"av1",true,"site",false],[true,true,"avc",true,"site",false],[true,false,"unknown",true,"site",false],[true,false,"avc",false,"site",false],[false,false,"avc",true,"site",false]]){if(soft(flag,modified,codec,live,{LastCommittedBackupPlayerType:type})!==expected)throw Error('recovery policy');}
+console.log('[OK] 8 recovery policy cases');

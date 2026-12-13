@@ -29,6 +29,12 @@ function patchAdaptive(input) {
  once("            return realFetch.apply(this, arguments);\n        }, 'fetch');","            if (abuShouldBlockVodRequest(url)) { console.info('[ABU] Replay ad request blocked (fetch)'); return Promise.reject(new TypeError('Failed to fetch')); }\n            return realFetch.apply(this, arguments);\n        }, 'fetch');");
  once("        return realXHROpen.apply(this, arguments);\n    }, 'open');","        if (abuShouldBlockVodRequest(url)) { console.info('[ABU] Replay ad request blocked (xhr)'); arguments[1] = 'https://blocked-vod-ad.invalid/'; }\n        return realXHROpen.apply(this, arguments);\n    }, 'open');");
  once("            DisableAdSpoofing = false;","            DisableAdSpoofing = true; // ABU: never enable synthetic ad completion.");
+ // ABU: derive the codec in the end-of-break branch itself (the ad branch's isEnhanced is block-scoped).
+ once("const abuSoft = SoftReloadNoStrip && !abuModifiedMaster && !isEnhanced && hasLiveSegments && ['site','site-PS4','site-android','popout','embed'].includes(streamInfo.LastCommittedBackupPlayerType);","const abuEndCodec = videoCodecFamily(streamInfo.Urls[url]?.Codecs || '');\n                        const abuSoft = SoftReloadNoStrip && !abuModifiedMaster && abuEndCodec === 'avc' && hasLiveSegments && ['site','site-PS4','site-android','popout','embed'].includes(streamInfo.LastCommittedBackupPlayerType);");
+ once("console.log('[AD DEBUG] AdSpoofing enabled via localStorage opt-in — firing GQL ad-tracking beacons');","console.info('[ABU] Ignoring legacy ad-spoofing opt-in; synthetic ad completion stays disabled');");
+ once("            if (!streamInfo.IsMidroll) {\n                const lines = textStr.split","            if (!DisableAdSpoofing && !streamInfo.IsMidroll) {\n                const lines = textStr.split");
+ once("scope.LowQualityFirst = false;// Fork default:","scope.LowQualityFirst = false;// ABU quality-first default; legacy optional behavior:");
+
  if(/\n[ \t]*\n/.test(s.trimEnd()))throw Error("uBO framing");
  return s;
 }
