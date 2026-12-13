@@ -46,3 +46,7 @@ Aviso de tres segundos, identificador exclusivo `abu-adaptive-v3`, sin cambios e
 ## Adaptive alpha.4
 
 Memoria de calidad por sesión y métricas locales; alpha.3 conservada como referencia. Ver [guía de alpha.4](docs/ALPHA4.md).
+
+## Adaptive alpha.5
+
+Recuperación conservadora y diagnóstico ampliado. Ver [guía de alpha.5](docs/ALPHA5.md). Alpha.4 conservada como respaldo.

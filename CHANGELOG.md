@@ -22,3 +22,8 @@
 - Alpha.3 validada por el usuario en varios canales; se conserva como respaldo.
 - Preferencia Source limitada por sesión y reexploración periódica, estadísticas locales de los últimos 40 cortes.
 - 37 aserciones sintéticas nuevas y sintaxis antes/después del procesamiento de uBO. Validación real pendiente.
+
+## 1.0.0-alpha.5 — experimental (2026-12-13)
+
+- Alpha.4 validada inicialmente por el usuario. Recuperación suave restringida a cortes sin alternativas 360p ni contaminación observada; estadísticas de recuperación, contaminación y resolución visible, diagnóstico CSAI por transporte.
+- 32 nuevas aserciones sintéticas; validación real pendiente.
