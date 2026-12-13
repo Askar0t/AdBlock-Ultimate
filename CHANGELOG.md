@@ -10,3 +10,9 @@
 
 - Base Continuidad; prioridad de calidad adaptativa, alineación inicial protegida, recuperación suave solo en AVC sin stripping y condiciones compatibles, diagnóstico de visibilidad, aviso ABU en español y política VOD limitada.
 - Se conserva alpha.1 como respaldo. Validación real pendiente.
+
+## 1.0.0-alpha.3 — experimental (2026-12-13)
+
+- Aviso de inicio temporal (3 s), modo oculto y modo permanente opcional; preserva filtrado y seguimiento de reproducción.
+- Identificadores exclusivos v2 y v3; respaldo alpha.2 intacto.
+- 13 casos sintéticos de ciclo de vida del aviso y comprobación de sintaxis antes/después de importar en uBO. Validación del aviso en Brave pendiente.

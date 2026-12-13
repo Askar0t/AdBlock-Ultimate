@@ -1,0 +1,33 @@
+'use strict';
+const {generateV3}=require('../scripts/build-adaptive-v3.cjs');
+function testBanner(v3) {
+ const start=v3.indexOf("    function adblockBannerText(data)");
+ const end=v3.indexOf("    // Traverse React's fiber tree",start);
+ let clock=0,id=0,mode=null,overlays=0,route={pathname:"/nemurf"},timers=new Map();
+ const makeRoot=()=>({isConnected:true,el:null,querySelector(){return this.el},appendChild(el){this.el=el}});
+ let root=makeRoot();
+ const document={location:route,querySelector(){return root},createElement(){return {style:{},p:{},querySelector(){return this.p}}}};
+ const state={isLive:true};
+ const schedule=(fn,ms)=>{timers.set(++id,{fn,at:clock+ms});return id};
+ const clear=i=>timers.delete(i);
+ const advance=t=>{clock=t;for(const [i,j] of [...timers])if(j.at<=clock){timers.delete(i);j.fn()}};
+ const api=new Function("document","localStorage","playerBufferState","Date","setTimeout","clearTimeout","hideTwitchAdOverlays","let cachedPlayerRootDiv=null,isActivelyStrippingAds=false;\n"+v3.slice(start,end)+"\nreturn {update:updateAdblockBanner,stripping:()=>isActivelyStrippingAds};")(document,{getItem:()=>mode},state,{now:()=>clock},schedule,clear,()=>overlays++);
+ const ad={hasAds:true,isStrippingAdSegments:true};
+ let count=0;
+ const check=(b,m)=>{if(!b)throw Error(m);count++};
+ api.update(ad);check(root.el.style.display==="block"&&timers.size===1,"start");
+ advance(1000);api.update(ad);check(timers.size===1&&root.el.style.display==="block","no rearm");
+ advance(3000);check(root.el.style.display==="none"&&timers.size===0,"timeout");
+ api.update(ad);check(root.el.style.display==="none"&&api.stripping()&&overlays===3,"no repeat; filtering continues");
+ api.update({hasAds:false});check(!api.stripping()&&root.el.style.display==="none","end");
+ advance(4000);api.update(ad);check(root.el.style.display==="block","new break");
+ advance(4500);const previous=root;previous.isConnected=false;root=makeRoot();api.update(ad);check(previous.el.style.display==="none"&&root.el.style.display==="block"&&timers.size===1,"root replace");
+ advance(7000);check(root.el.style.display==="none","replacement uses original deadline");
+ api.update({hasAds:false});mode="false";api.update(ad);check(root.el.style.display==="none"&&api.stripping(),"hidden mode");
+ mode="always";api.update(ad);advance(15000);check(root.el.style.display==="block"&&timers.size===0,"always mode");
+ state.isLive=false;api.update(ad);check(root.el.style.display==="none","non-live");
+ state.isLive=true;mode=null;route.pathname="/rocketleague";api.update(ad);check(root.el.style.display==="block","route change");
+ advance(16000);api.update({hasAds:false});check(root.el.style.display==="none"&&timers.size===0,"early end cancels timer");
+ return count;
+}
+console.log('[OK] '+testBanner(generateV3(true).v3)+' banner lifecycle cases');

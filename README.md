@@ -38,3 +38,7 @@ Consulta [procedencia](THIRD_PARTY_NOTICES.md), [pruebas reales](docs/TESTING.md
 ## Experimental: ABU Adaptive alpha.2
 
 Esta rama contiene el nuevo recurso `dist/adblock-ultimate-adaptive.js`. Los dos motores alpha.1 se mantienen sin cambios. Ver [instalación y pruebas de alpha.2](docs/ADAPTIVE.md). No sustituye main hasta validar la reproducción real.
+
+## Adaptive alpha.3
+
+Aviso de tres segundos, identificador exclusivo `abu-adaptive-v3`, sin cambios en el motor de reproducción. Ver [guía](docs/ADAPTIVE.md). Copia oficial `dist/abu-adaptive-v2.js` disponible para revertir.
