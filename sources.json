@@ -1,0 +1,19 @@
+{
+  "version": "1.0.0-alpha.1",
+  "engines": [
+    {
+      "id": "calidad",
+      "repo": "ryanbr/TwitchAdSolutions",
+      "commit": "0fbb1a9593b662f32078b5178fc21b171a4ab974",
+      "blob": "6227de5e3c1c78a996cb8cc578565060d2509a33",
+      "file": "adblock-ultimate.js"
+    },
+    {
+      "id": "continuidad",
+      "repo": "Helli24/TwitchAdSolutions",
+      "commit": "826cc9de0a3661fec2ca2dae24be2057a489ddbf",
+      "blob": "91f9746d76aa5ed61f7f343a70b701c9396a82ab",
+      "file": "adblock-ultimate-continuidad.js"
+    }
+  ]
+}

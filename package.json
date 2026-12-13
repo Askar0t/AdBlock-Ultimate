@@ -1,0 +1,12 @@
+{
+  "name": "adblock-ultimate",
+  "version": "1.0.0-alpha.1",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "test": "node tests/test.cjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

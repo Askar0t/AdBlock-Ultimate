@@ -1,2 +1,36 @@
-# AdBlock-Ultimate
-Advanced standalone ad blocker for uBlock Origin.
+# AdBlock-Ultimate (ABU)
+
+**1.0.0-alpha.1 — experimental, 13/12/2026.** Scriptlets locales para uBlock Origin completo. Repositorio privado de Askar0t. No requiere proxy, Tampermonkey ni Node durante la reproducción. Los motores están incluidos; no se descargan en tiempo de ejecución. No se garantiza ausencia de anuncios ni estabilidad en Twitch: falta validar en el navegador.
+
+## Instalación (Windows + Brave)
+
+1. En GitHub, Code → Download ZIP, extraer en `C:\AdBlock-Ultimate` de modo que exista `C:\AdBlock-Ultimate\dist\adblock-ultimate.js`. Alternativamente clonar con Git usando tu cuenta personal: `git clone https://github.com/Askar0t/AdBlock-Ultimate.git C:\AdBlock-Ultimate`.
+2. Respaldar configuración de uBlock Origin. Usar uBO completo (no Lite); en brave://extensions/ → uBlock → Detalles, habilitar acceso a URLs de archivo si está disponible.
+3. uBO → Configuración → Soy un usuario avanzado → engranaje. Sustituir únicamente la URL anterior específica de Twitch en userResourcesLocation (conservar otros recursos).
+
+```text
+userResourcesLocation file:///C:/AdBlock-Ultimate/dist/adblock-ultimate.js
+```
+
+4. En Mis filtros, quitar el anterior twitch-videoad y cualquier scriptlet específico de Twitch; agregar:
+
+```text
+twitch.tv##+js(adblock-ultimate)
+```
+
+5. Aplicar cambios. Invalidar caché de uBlock filters y actualizar listas (si el control está disponible); desactivar/reactivar uBO y reiniciar Brave. Cerrar y reabrir Twitch. En consola F12, contexto superior de Twitch, consultar `window.adBlockUltimate` y buscar [ABU] Engine selected y [AD DEBUG]. Si devuelve undefined, verificar ruta, permisos, caché e inyección. La carga de file:// depende de navegador y versión de uBO; ver docs/INSTALL.md para alternativa local HTTP.
+
+## Modos
+
+- Calidad (predeterminado): ryanbr 68.5.136; alternativas de alta calidad, recuperación y bloqueo de anuncios VOD del upstream.
+- Continuidad: Helli24 68.21.1; prioriza continuidad y alterna sesiones/formatos, incluyendo 360p. Cambiar solo la URL a `file:///C:/AdBlock-Ultimate/dist/adblock-ultimate-continuidad.js`, mantener el mismo filtro y recargar recursos. **Nunca ambos a la vez.** No es conmutación automática ni motor unificado.
+
+## Actualizar o revertir
+
+Con clon local, `git pull --ff-only`, luego actualizar recursos de uBO y recargar Twitch. Con ZIP, descargar la revisión deseada y sustituir únicamente los scripts de dist/. No usar URL raw de un repo privado con tokens. Para desactivar: quitar el filtro, o ejecutar en consola `localStorage.setItem('abu_disabled','true'); location.reload();`. Para reactivar: `localStorage.removeItem('abu_disabled'); location.reload();`. Quitar la URL si dejas de usar ABU.
+
+## Desarrollo
+
+Node.js 18+ únicamente para compilar y comprobar: `node scripts/build.cjs`, `node tests/test.cjs`. No requiere npm install. Los archivos vendor/ son snapshots con licencia MIT, sources.json registra commits y hashes de blob. Editar el constructor, no dist directamente. Revisión manual de upstream y actualización consciente de hashes; nunca ejecutar actualizaciones remotas automáticamente.
+
+Consulta [procedencia](THIRD_PARTY_NOTICES.md), [pruebas reales](docs/TESTING.md), [instalación alternativa](docs/INSTALL.md) e [historial](CHANGELOG.md).
