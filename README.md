@@ -42,3 +42,7 @@ Esta rama contiene el nuevo recurso `dist/adblock-ultimate-adaptive.js`. Los dos
 ## Adaptive alpha.3
 
 Aviso de tres segundos, identificador exclusivo `abu-adaptive-v3`, sin cambios en el motor de reproducción. Ver [guía](docs/ADAPTIVE.md). Copia oficial `dist/abu-adaptive-v2.js` disponible para revertir.
+
+## Adaptive alpha.4
+
+Memoria de calidad por sesión y métricas locales; alpha.3 conservada como referencia. Ver [guía de alpha.4](docs/ALPHA4.md).

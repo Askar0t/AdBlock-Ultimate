@@ -16,3 +16,9 @@
 - Aviso de inicio temporal (3 s), modo oculto y modo permanente opcional; preserva filtrado y seguimiento de reproducción.
 - Identificadores exclusivos v2 y v3; respaldo alpha.2 intacto.
 - 13 casos sintéticos de ciclo de vida del aviso y comprobación de sintaxis antes/después de importar en uBO. Validación del aviso en Brave pendiente.
+
+## 1.0.0-alpha.4 — experimental (2026-12-13)
+
+- Alpha.3 validada por el usuario en varios canales; se conserva como respaldo.
+- Preferencia Source limitada por sesión y reexploración periódica, estadísticas locales de los últimos 40 cortes.
+- 37 aserciones sintéticas nuevas y sintaxis antes/después del procesamiento de uBO. Validación real pendiente.
