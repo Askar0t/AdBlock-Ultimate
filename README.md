@@ -54,3 +54,7 @@ Recuperación conservadora y diagnóstico ampliado. Ver [guía de alpha.5](docs/
 ## Adaptive alpha.6
 
 Correcciones de solicitudes, diagnóstico y VOD; runner de regresión. Ver [guía de alpha.6](docs/ALPHA6.md).
+
+## Beta 1 (experimental)
+
+Aislamiento de sesiones, caché acotada, GraphQL y diagnóstico. Ver [guía Beta 1](docs/BETA1.md). Alpha.6 conservada.

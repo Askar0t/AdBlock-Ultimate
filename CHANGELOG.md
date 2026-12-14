@@ -32,3 +32,8 @@
 
 - Corrección del hook GraphQL ante entradas incompletas y JSON inválido, clasificación exacta CSAI/VOD, contadores VOD locales y saneamiento de métricas.
 - Conserva el motor de alpha.5 y añade un runner histórico de regresión. 41 comprobaciones nuevas con fixtures; pruebas Node y VOD real pendientes.
+
+## 1.0.0-beta.1 — experimental (2026-12-13)
+
+- Señales por canal/worker, diagnóstico por sesión y corrección de métricas; caché de worker acotada, saneamiento GraphQL y métricas de caché y recarga.
+- 39 comprobaciones nuevas con fixtures. Validación real y optimización adicional de tokens/códecs pendientes.
