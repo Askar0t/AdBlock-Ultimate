@@ -42,3 +42,8 @@
 
 - Protecciones de ciclo de vida, deduplicación exacta de recargas, timeout del cuerpo y cooldown separado, métricas de evidencia de reproducción.
 - 27 comprobaciones nuevas con fixtures y estructura. Validación real y Node integral pendientes.
+
+## 1.0.0-rc.1 — candidata a estable (2026-12-13)
+
+- Ciclo de vida de deriva y listeners, preferencias durante recarga, diagnóstico de discontinuidades, setSrc y cabeceras.
+- 35 comprobaciones nuevas. Sin cambios de política HLS/VOD. Puerta de aceptación documentada.

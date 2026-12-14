@@ -5,3 +5,10 @@
 3. Importar pruebas de playlists anonimizadas y evaluar diferencias de AtomicTTV y TTV AB respetando licencias.
 4. Integrar solo cambios compatibles con pruebas de regresión; motor único adaptativo pendiente.
 5. Publicar estable únicamente tras pruebas reales. Mantener ramas/commits para reversión.
+
+## Cierre 1.0.0
+
+- [x] Alpha.1–6 y Beta 1–2: iteraciones publicadas por separado.
+- [x] RC1: candidata y pruebas sintéticas.
+- [ ] Verificación Node integral y pruebas reales de [RC1](RC1.md).
+- [ ] Publicar 1.0.0 Stable si se cumplen criterios; RC2 si hay regresiones.

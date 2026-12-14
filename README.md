@@ -62,3 +62,7 @@ Aislamiento de sesiones, caché acotada, GraphQL y diagnóstico. Ver [guía Beta
 ## Beta 2 (experimental)
 
 Aislamiento de callbacks de recuperación, deduplicación limitada, timeout del puente y diagnóstico. Ver [guía Beta 2](docs/BETA2.md).
+
+## 1.0.0 RC1 — candidata a estable
+
+[Instalación y aceptación](docs/RC1.md). Verificar con `npm run verify:rc1`. Beta 2 permanece intacta.
