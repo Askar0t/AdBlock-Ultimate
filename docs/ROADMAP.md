@@ -21,3 +21,6 @@
 
 - [x] RC4: corregir latencia de diagnóstico y reducir recargas consecutivas solo con evidencia suficiente.
 - [ ] Validar RC4 en Brave y ejecutar Node integral antes de Stable.
+
+- [x] RC5: cierre robusto de diagnóstico, recuperación conservadora y sonda de calidad limitada.
+- [ ] Validación real RC5 y Node integral; VOD y múltiples canales antes de Stable.

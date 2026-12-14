@@ -78,3 +78,7 @@ Reemplaza RC2 para pruebas. [Guía](docs/RC3.md). Diagnóstico local conservado.
 ## RC4 — ajustes conservadores de diagnóstico y recuperación
 
 [Guía RC4](docs/RC4.md). RC3 conservada como respaldo.
+
+## RC5 — diagnóstico y recuperación conservadora
+
+[Guía RC5](docs/RC5.md). RC4 conservada. Captura inmediata: `abuDiagnostics.start(5)`. Verificar con `npm run verify:rc5`.

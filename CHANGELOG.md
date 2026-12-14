@@ -59,3 +59,7 @@
 ## 1.0.0-rc.4
 
 - Latencia nullable, aplazamiento verificado de untracked-ads tras codec-swap, reutilización de clasificación y resumen de candidatos. 37 comprobaciones sintéticas nuevas. Validación real pendiente.
+
+## 1.0.0-rc.5
+
+- Diagnóstico con plazo absoluto, estados explícitos, informe parcial/final y fuente de latencia; recuperación acotada y sonda Source desde caché. 54 aserciones sintéticas ejecutadas en V8; validación integral Node y navegador pendiente.
