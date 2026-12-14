@@ -37,3 +37,8 @@
 
 - Señales por canal/worker, diagnóstico por sesión y corrección de métricas; caché de worker acotada, saneamiento GraphQL y métricas de caché y recarga.
 - 39 comprobaciones nuevas con fixtures. Validación real y optimización adicional de tokens/códecs pendientes.
+
+## 1.0.0-beta.2 — experimental (2026-12-13)
+
+- Protecciones de ciclo de vida, deduplicación exacta de recargas, timeout del cuerpo y cooldown separado, métricas de evidencia de reproducción.
+- 27 comprobaciones nuevas con fixtures y estructura. Validación real y Node integral pendientes.

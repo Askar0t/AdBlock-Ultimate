@@ -58,3 +58,7 @@ Correcciones de solicitudes, diagnóstico y VOD; runner de regresión. Ver [guí
 ## Beta 1 (experimental)
 
 Aislamiento de sesiones, caché acotada, GraphQL y diagnóstico. Ver [guía Beta 1](docs/BETA1.md). Alpha.6 conservada.
+
+## Beta 2 (experimental)
+
+Aislamiento de callbacks de recuperación, deduplicación limitada, timeout del puente y diagnóstico. Ver [guía Beta 2](docs/BETA2.md).

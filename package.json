@@ -1,15 +1,17 @@
 {
   "name": "adblock-ultimate",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.2",
   "private": true,
   "scripts": {
     "build": "node scripts/build.cjs",
     "test": "node tests/test.cjs",
     "build:v6": "node scripts/build-adaptive-v6.cjs",
     "check:v6": "node scripts/build-adaptive-v6.cjs --check",
-    "test:all": "node tests/test.cjs && node tests/adaptive.test.cjs && node tests/adaptive-v3.test.cjs && node tests/adaptive-v4.test.cjs && node tests/adaptive-v5.test.cjs && node tests/adaptive-v6.test.cjs && node tests/adaptive-beta1.test.cjs",
+    "test:all": "node tests/test.cjs && node tests/adaptive.test.cjs && node tests/adaptive-v3.test.cjs && node tests/adaptive-v4.test.cjs && node tests/adaptive-v5.test.cjs && node tests/adaptive-v6.test.cjs && node tests/adaptive-beta1.test.cjs && node tests/adaptive-beta2.test.cjs",
     "build:beta1": "node scripts/build-adaptive-beta1.cjs",
-    "check:beta1": "node scripts/build-adaptive-beta1.cjs --check"
+    "check:beta1": "node scripts/build-adaptive-beta1.cjs --check",
+    "build:beta2": "node scripts/build-adaptive-beta2.cjs",
+    "check:beta2": "node scripts/build-adaptive-beta2.cjs --check"
   },
   "engines": {
     "node": ">=18"
