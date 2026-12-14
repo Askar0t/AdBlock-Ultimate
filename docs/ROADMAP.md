@@ -15,3 +15,6 @@
 
 - [x] RC2: diagnóstico opt-in y exportación local.
 - [ ] Validar captura RC2 y criterios RC1 antes de Stable.
+
+- [x] RC3: aislamiento del control de diagnóstico tras fallo real de RC2.
+- [ ] Validar arranque y captura en Brave antes de Stable.

@@ -70,3 +70,7 @@ Aislamiento de callbacks de recuperación, deduplicación limitada, timeout del 
 ## RC2 — ABU Diagnostics
 
 Captura local opt-in de 5 minutos: `abuDiagnostics.start(5)` o `abuDiagnostics.arm(5)`. [Guía completa](docs/RC2-DIAGNOSTICS.md).
+
+## RC3 — corrección de compatibilidad
+
+Reemplaza RC2 para pruebas. [Guía](docs/RC3.md). Diagnóstico local conservado.

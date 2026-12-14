@@ -51,3 +51,7 @@
 ## 1.0.0-rc.2 — ABU Diagnostics
 
 - Captura local temporizada y por evento, JSON exportable, esquemas de datos limitados y 41 comprobaciones nuevas. Sin cambios de política de bloqueo. Validación navegador pendiente.
+
+## 1.0.0-rc.3 — corrección de compatibilidad
+
+- Elimina envío prematuro de diagnóstico; consume mensaje exclusivo antes de IVS y limita destinatarios. Contador workerErrors. 24 comprobaciones nuevas; validación Brave pendiente.
