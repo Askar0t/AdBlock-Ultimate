@@ -12,3 +12,6 @@
 - [x] RC1: candidata y pruebas sintéticas.
 - [ ] Verificación Node integral y pruebas reales de [RC1](RC1.md).
 - [ ] Publicar 1.0.0 Stable si se cumplen criterios; RC2 si hay regresiones.
+
+- [x] RC2: diagnóstico opt-in y exportación local.
+- [ ] Validar captura RC2 y criterios RC1 antes de Stable.

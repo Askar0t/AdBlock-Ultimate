@@ -47,3 +47,7 @@
 
 - Ciclo de vida de deriva y listeners, preferencias durante recarga, diagnóstico de discontinuidades, setSrc y cabeceras.
 - 35 comprobaciones nuevas. Sin cambios de política HLS/VOD. Puerta de aceptación documentada.
+
+## 1.0.0-rc.2 — ABU Diagnostics
+
+- Captura local temporizada y por evento, JSON exportable, esquemas de datos limitados y 41 comprobaciones nuevas. Sin cambios de política de bloqueo. Validación navegador pendiente.

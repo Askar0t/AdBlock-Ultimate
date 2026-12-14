@@ -66,3 +66,7 @@ Aislamiento de callbacks de recuperación, deduplicación limitada, timeout del 
 ## 1.0.0 RC1 — candidata a estable
 
 [Instalación y aceptación](docs/RC1.md). Verificar con `npm run verify:rc1`. Beta 2 permanece intacta.
+
+## RC2 — ABU Diagnostics
+
+Captura local opt-in de 5 minutos: `abuDiagnostics.start(5)` o `abuDiagnostics.arm(5)`. [Guía completa](docs/RC2-DIAGNOSTICS.md).
