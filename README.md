@@ -74,3 +74,7 @@ Captura local opt-in de 5 minutos: `abuDiagnostics.start(5)` o `abuDiagnostics.a
 ## RC3 — corrección de compatibilidad
 
 Reemplaza RC2 para pruebas. [Guía](docs/RC3.md). Diagnóstico local conservado.
+
+## RC4 — ajustes conservadores de diagnóstico y recuperación
+
+[Guía RC4](docs/RC4.md). RC3 conservada como respaldo.

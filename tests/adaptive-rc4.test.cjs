@@ -1,0 +1,38 @@
+'use strict';
+const {generateRC4}=require('../scripts/build-adaptive-rc4.cjs');
+function testRC4(s){
+ let n=0;const eq=(a,b,label)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error(label+": "+JSON.stringify(a)+" != "+JSON.stringify(b));n++};
+ const a=s.indexOf("    function abuDiagLatency("),b=s.indexOf("    function abuDiagSample()",a);
+ const latency=new Function(s.slice(a,b)+"\nreturn abuDiagLatency;")();
+ const video=(t,start,end)=>({currentTime:t,seekable:{length:1,start:()=>start,end:()=>end}});
+ eq(latency(video(100,90,102),true),2000,"valid");eq(latency(video(100,90,100),true),0,"zero valid");
+ eq(latency(video(100,90,1073741824),true),null,"IVS sentinel");eq(latency(video(100,90,99),true),null,"negative");eq(latency(video(100,101,102),true),null,"outside range");eq(latency(video(100,90,Infinity),true),null,"infinity");eq(latency(video(NaN,90,102),true),null,"NaN");eq(latency(video(100,90,102),false),null,"VOD");eq(latency({currentTime:100,seekable:{length:0}},true),null,"empty");eq(latency(null,true),null,"missing");
+ const x=s.indexOf("    const abuLastReloadByWorker ="),y=s.indexOf("    let abuRestoreCleanup",x);
+ const lifecycle={deferredUntracked:0,settledUntracked:0,retriedUntracked:0,cancelledUntracked:0};
+ const state={epoch:1},doc={location:{pathname:"/nemurf"}},pbs={inAdBreak:true},worker={},other={};let now=10000,gen=1,active=worker,cur={currentTime:10,readyState:1,paused:true,ended:false,seeking:false},retries=0,seq=0;const timers=new Map(),events=[];
+ const clock={now:()=>now};const api=new Function("document","abuSession","abuLifecycle","abuRouteChannel","abuContextCurrent","abuActiveWorker","abuDiagnosticVideo","playerBufferState","setTimeout","clearTimeout","Date","abuDiagEvent","doTwitchPlayerTask",s.slice(x,y)+`\nreturn {note:abuNoteTrackedBackup,defer:abuDeferUntrackedReload,cancel:abuCancelPendingUntracked,codec:(ctx,at)=>{abuLastCodecRecovery={ctx,at}},reset:()=>{abuTrackedClean=null;abuLastCodecRecovery=null;}};`)(doc,state,lifecycle,loc=>loc.pathname.slice(1),ctx=>ctx.epoch===state.epoch&&ctx.generation===gen&&ctx.route===doc.location.pathname,()=>active,()=>cur,pbs,fn=>{timers.set(++seq,fn);return seq},id=>timers.delete(id),clock,(kind,data)=>events.push({kind,...data}),()=>retries++);
+ const ctx=()=>({epoch:state.epoch,generation:gen,route:doc.location.pathname});
+ const signal={channel:"nemurf",hasAds:true,activeBackupClean:true,allBackupsAdLaden:false,breakStartedAt:9000};
+ const untracked={kind:"untracked-ads"};
+ const reset=()=>{api.cancel();api.reset();now+=5000;active=worker;cur={currentTime:10,readyState:1,paused:true,ended:false,seeking:false};pbs.inAdBreak=true;api.codec(ctx(),now-1000);api.note(worker,signal,now-100);};
+ const run=()=>{const [id,fn]=timers.entries().next().value;timers.delete(id);fn()};
+ reset();eq(api.defer(worker,{kind:"codec-swap"},now),false,"codec unchanged");eq(api.defer(other,untracked,now),false,"other worker");eq(api.defer(worker,untracked,now),true,"defer matched");eq(api.defer(worker,untracked,now),true,"coalesce pending");eq(timers.size,1,"single timer");now+=1500;cur.currentTime=11;cur.readyState=4;cur.paused=false;api.note(worker,signal,now-20);run();eq(lifecycle.settledUntracked,1,"settled");eq(retries,0,"no redundant reload");
+ reset();eq(api.defer(worker,untracked,now),true,"second deferred");now+=1500;run();eq(retries,1,"fallback");eq(lifecycle.retriedUntracked,1,"retry counted");
+ reset();eq(api.defer(worker,untracked,now),true,"third deferred");now+=1500;gen++;run();eq(retries,1,"generation invalidation");eq(lifecycle.cancelledUntracked,1,"cancel count");
+ reset();api.defer(worker,untracked,now);api.cancel();eq(timers.size,0,"cancel timer");eq(lifecycle.cancelledUntracked,2,"explicit cancel");
+ reset();now+=3100;eq(api.defer(worker,untracked,now),false,"expired codec");
+ reset();api.note(worker,{...signal,activeBackupClean:false},now);eq(api.defer(worker,untracked,now),false,"dirty not deferred");
+ reset();active=null;eq(api.defer(worker,untracked,now),false,"unknown worker fail open");
+ reset();api.note(worker,{...signal,channel:"other"},now);eq(api.defer(worker,untracked,now),false,"other channel");
+ reset();api.defer(worker,untracked,now);now+=1500;active=other;run();eq(retries,1,"stale worker no retry");eq(lifecycle.cancelledUntracked,3,"stale worker count");
+ reset();api.defer(worker,untracked,now);now+=1500;cur.currentTime=11;cur.readyState=4;cur.paused=false;run();eq(retries,2,"fresh confirmation required");
+ const z=s.indexOf("    function abuDiagCandidateSummary("),w=s.indexOf("    function abuDiagMakeReport(",z);
+ const summary=new Function(s.slice(z,w)+"\nreturn abuDiagCandidateSummary;")();
+ eq(summary([{kind:"candidate",candidate:"site",clean:true,cached:true},{kind:"candidate",candidate:"site",clean:false},{kind:"candidate",candidate:"embed",clean:true},{kind:"playlist"}]),{site:{observations:2,clean:1,contaminated:1,cached:1},embed:{observations:1,clean:1,contaminated:0,cached:0}},"summary");
+ eq(s.includes("const backupHasAds = !streamInfo.ActiveBackupWasClean;"),true,"reuse classification");
+ eq(s.includes("activeBackupClean: !!servedBackupType"),true,"fresh served evidence");
+ eq(s.includes("out.latencyMs = validLatency ? data.latencyMs : null"),true,"nullable sanitized latency");
+ eq(s.includes("abuLastCodecRecovery = {ctx:abuReloadCtx,at:Date.now()}"),true,"successful call recorded");
+ return n;
+}
+console.log('[OK] '+testRC4(generateRC4(true))+' rc.4 assertions');

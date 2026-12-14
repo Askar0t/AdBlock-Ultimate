@@ -55,3 +55,7 @@
 ## 1.0.0-rc.3 — corrección de compatibilidad
 
 - Elimina envío prematuro de diagnóstico; consume mensaje exclusivo antes de IVS y limita destinatarios. Contador workerErrors. 24 comprobaciones nuevas; validación Brave pendiente.
+
+## 1.0.0-rc.4
+
+- Latencia nullable, aplazamiento verificado de untracked-ads tras codec-swap, reutilización de clasificación y resumen de candidatos. 37 comprobaciones sintéticas nuevas. Validación real pendiente.

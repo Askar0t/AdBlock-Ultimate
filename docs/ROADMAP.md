@@ -18,3 +18,6 @@
 
 - [x] RC3: aislamiento del control de diagnóstico tras fallo real de RC2.
 - [ ] Validar arranque y captura en Brave antes de Stable.
+
+- [x] RC4: corregir latencia de diagnóstico y reducir recargas consecutivas solo con evidencia suficiente.
+- [ ] Validar RC4 en Brave y ejecutar Node integral antes de Stable.

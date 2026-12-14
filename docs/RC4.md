@@ -1,0 +1,13 @@
+# RC4 — ajustes conservadores tras diagnóstico real
+
+Base RC3 d12cf46f7e58b9cedc73efe9c8105dbb0aa19f6f. Informe de MimoonTV: 591 eventos, 184 muestras, 156 observaciones de playlist, 161 evaluaciones de candidatos (24 limpias, 137 contaminadas), 16 intentos de token, 145 usos de caché, 42 segmentos eliminados, 10 cambios de señal, 0 fallos del worker/puente. Corte 62,502 s; primer candidato limpio 465 ms. Recargas codec-swap, untracked-ads 1,613 s después, early al final. Usuario confirma ningún anuncio visible, pantalla negra, lag o detención perceptible. La mayoría de muestras fueron ocultas. No se incluyen informes del usuario ni identificadores privados en el repositorio.
+
+## Correcciones
+- Latencia de diagnóstico únicamente en ruta live, playhead dentro de un rango seekable válido, diferencia finita 0 a <3600 s. Valores anómalos como 1073741824 s se registran como null, latencyValid=false. No se modifica posición, red ni reproductor por esta medida. No mide latencia de extremo a extremo.
+- Recuperación conservadora: una orden untracked-ads recibida menos de 3 s después de una llamada codec-swap sin excepción solo se aplaza 1,5 s si se identifica el mismo worker activo, canal, época, un corte registrado y alternativa limpia recién servida. Se evita repetir la recarga únicamente si llega confirmación de alternativa limpia posterior y el mismo vídeo avanza, listo y sin pausa/búsqueda. Si faltan evidencias, reintenta la ruta normal; si cambia generación/ruta/worker conocido, descarta acción obsoleta. El temporizador puede retrasarse en segundo plano. No toca otras causas de recarga ni el límite original del worker. No garantiza que el caso de campo cumpla todos los requisitos.
+- Reutilización de clasificación de publicidad del mismo texto de playlist ya evaluado, sin eliminar sondeos necesarios. 137 observaciones contaminadas no son necesariamente solicitudes evitables ni anuncios distintos: se conserva la búsqueda y el filtrado.
+- candidateSummary por tipo de alternativa (observaciones, limpias, contaminadas, caché), sin perder cronología. Contadores deferredUntracked, settledUntracked, retriedUntracked, cancelledUntracked; eventos correspondientes.
+- No hay cambios de autenticación, filtrado VOD, orden de candidatos, ni mensajes de control de diagnóstico. ABU Diagnostics sigue siendo opt-in/local.
+
+## Validación
+npm run verify:rc4 (Node >=18). Pruebas nuevas sobre latencia inválida, aplazamiento, reintento, aislamiento de sesión, resumen. Son sintéticas; validar en Brave con captura manual 5 minutos o arm(5) y observar 1080p/1440p, VOD, cortes y audio antes de Stable. RC3 permanece como respaldo probado. No se promete ausencia de futuras recargas o adaptación automática a cambios de Twitch.
