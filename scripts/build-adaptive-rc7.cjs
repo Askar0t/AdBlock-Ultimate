@@ -21,7 +21,8 @@ once("    function abuIsSourceTier(type) {",String.raw`    // RC7: recheck exist
         const lines=master.split(/\r?\n/);
         for(let i=0;i<lines.length-1;i++){
             if(!lines[i].startsWith('#EXT-X-STREAM-INF:'))continue;
-            const attrs=parseAttributes(lines[i]),url=lines[i+1].trim();
+            let attrs;try{attrs=parseAttributes(lines[i]);}catch{continue;}
+            const url=lines[i+1].trim();
             if(!/^https:\/\//i.test(url)||videoCodecFamily(attrs.CODECS)!==family)continue;
             const [x,y]=String(attrs.RESOLUTION||'').split('x').map(Number);
             if(!(x>0&&y>0))continue;
@@ -53,6 +54,7 @@ once("    function abuIsSourceTier(type) {",String.raw`    // RC7: recheck exist
     }
     function abuSaturationState(info,url) {
         let p=info.AbuSaturationProbe;
+        if(p&&p.id===info.AdBreakStartedAt&&p.url!==url&&p.busy)return p;
         if(!p||p.id!==info.AdBreakStartedAt||p.url!==url){
             p={id:info.AdBreakStartedAt,url,busy:false,lastAt:null,cursor:0,first:null,ready:null};
             info.AbuSaturationProbe=p;
@@ -69,6 +71,7 @@ once("    function abuIsSourceTier(type) {",String.raw`    // RC7: recheck exist
         const q=shape.backupInfo,prior=p.first;
         if(prior&&prior.target.url===t.url&&prior.target.cache===t.cache&&prior.target.master===t.master&&prior.target.signedOut===t.signedOut&&now>=prior.at&&now-prior.at<=8000){
             if(q.newest>prior.newest&&q.last>prior.last){p.first=null;p.ready={target:t,text,at:now};return 'confirmed';}
+            if(q.newest===prior.newest&&q.last===prior.last&&now-prior.at<5000)return 'first-clean';
             p.first=null;return 'not-clean';
         }
         p.first={target:t,at:now,newest:q.newest,last:q.last};
@@ -126,6 +129,12 @@ once("    function abuIsSourceTier(type) {",String.raw`    // RC7: recheck exist
             if(raw){AdSegmentCache.set(raw,now);try{AdSegmentCache.set(new URL(raw,url).href,now);}catch{}}
             return false;
         }).join('\n');
+        const lines=safe.split(/\r?\n/);
+        for(let i=0;i<lines.length-1;i++)if(/^#EXTINF:/.test(lines[i])&&!/,live\s*$/.test(lines[i])){
+            const raw=lines[i+1].trim();if(raw&&!raw.startsWith('#')){
+                AdSegmentCache.set(raw,now);try{AdSegmentCache.set(new URL(raw,url).href,now);}catch{}
+            }
+        }
         const result=stripAdSegments(safe,false,info);
         postMessage({key:'UpdateAdBlockBanner',channel:info.ChannelName,breakStartedAt:info.AdBreakStartedAt,isMidroll:info.IsMidroll,hasAds:true,isStrippingAdSegments:true,numStrippedAdSegments:info.NumStrippedAdSegments,activeBackupClean:false,allBackupsAdLaden:true,continuityFallback:false,saturationWait:true});
         return result;
@@ -139,7 +148,7 @@ once("    function abuIsSourceTier(type) {",String.raw`    // RC7: recheck exist
         }
         info.AllBackupsAdLaden=true;info.ActiveBackupWasClean=false;
         const p=abuSaturationState(info,url);
-        if(AlignBackupSequence&&SimulatedAdsDepth===0){
+        if(p.url===url&&AlignBackupSequence&&SimulatedAdsDepth===0){
             const recovered=abuSaturationCommit(info,p,native,now);
             if(recovered)return recovered;
             abuSaturationSchedule(info,p,info.Urls[url],fetcher,now);
