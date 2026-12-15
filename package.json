@@ -1,13 +1,13 @@
 {
   "name": "adblock-ultimate",
-  "version": "1.0.0-rc.5",
+  "version": "1.0.0-rc.6",
   "private": true,
   "scripts": {
     "build": "node scripts/build.cjs",
     "test": "node tests/test.cjs",
     "build:v6": "node scripts/build-adaptive-v6.cjs",
     "check:v6": "node scripts/build-adaptive-v6.cjs --check",
-    "test:all": "node tests/test.cjs && node tests/adaptive.test.cjs && node tests/adaptive-v3.test.cjs && node tests/adaptive-v4.test.cjs && node tests/adaptive-v5.test.cjs && node tests/adaptive-v6.test.cjs && node tests/adaptive-beta1.test.cjs && node tests/adaptive-beta2.test.cjs && node tests/adaptive-rc1.test.cjs && node tests/adaptive-rc2.test.cjs && node tests/adaptive-rc3.test.cjs && node tests/adaptive-rc4.test.cjs && node tests/adaptive-rc5.test.cjs",
+    "test:all": "node tests/test.cjs && node tests/adaptive.test.cjs && node tests/adaptive-v3.test.cjs && node tests/adaptive-v4.test.cjs && node tests/adaptive-v5.test.cjs && node tests/adaptive-v6.test.cjs && node tests/adaptive-beta1.test.cjs && node tests/adaptive-beta2.test.cjs && node tests/adaptive-rc1.test.cjs && node tests/adaptive-rc2.test.cjs && node tests/adaptive-rc3.test.cjs && node tests/adaptive-rc4.test.cjs && node tests/adaptive-rc5.test.cjs && node tests/adaptive-rc6.test.cjs",
     "build:beta1": "node scripts/build-adaptive-beta1.cjs",
     "check:beta1": "node scripts/build-adaptive-beta1.cjs --check",
     "build:beta2": "node scripts/build-adaptive-beta2.cjs",
@@ -26,7 +26,10 @@
     "verify:rc4": "npm run check:rc4 && npm run test:all",
     "build:rc5": "node scripts/build-adaptive-rc5.cjs",
     "check:rc5": "node scripts/build-adaptive-rc5.cjs --check",
-    "verify:rc5": "npm run check:rc5 && npm run test:all"
+    "verify:rc5": "npm run check:rc5 && npm run test:all",
+    "build:rc6": "node scripts/build-adaptive-rc6.cjs",
+    "check:rc6": "node scripts/build-adaptive-rc6.cjs --check",
+    "verify:rc6": "npm run check:rc6 && npm run test:all"
   },
   "engines": {
     "node": ">=18"
