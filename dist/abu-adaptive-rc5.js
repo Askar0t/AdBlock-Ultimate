@@ -1,5 +1,5 @@
 abu-adaptive-rc5.js text/javascript
-// AdBlock-Ultimate 1.0.0-rc.6 | adaptive | Helli24/TwitchAdSolutions @ 826cc9de0a3661fec2ca2dae24be2057a489ddbf
+// AdBlock-Ultimate 1.0.0-rc.7 | adaptive | Helli24/TwitchAdSolutions @ 826cc9de0a3661fec2ca2dae24be2057a489ddbf
 // MIT License
 // 
 // Copyright (c) 2020-present TwitchAdSolutions Contributors
@@ -70,8 +70,8 @@ abu-adaptive-rc5.js text/javascript
         return;
     }
     window.twitchAdSolutionsVersion = ourTwitchAdSolutionsVersion;
-    window.adBlockUltimate = Object.freeze({"version":"1.0.0-rc.6","engine":"adaptive","upstream":"Helli24/TwitchAdSolutions","commit":"826cc9de0a3661fec2ca2dae24be2057a489ddbf"});
-    console.info('[ABU] Engine selected: adaptive 1.0.0-rc.6');
+    window.adBlockUltimate = Object.freeze({"version":"1.0.0-rc.7","engine":"adaptive","upstream":"Helli24/TwitchAdSolutions","commit":"826cc9de0a3661fec2ca2dae24be2057a489ddbf"});
+    console.info('[ABU] Engine selected: adaptive 1.0.0-rc.7');
     // Configuration and state shared between window and worker scopes
     function declareOptions(scope) {
         // 'twitch-stitched' catches the twitch-stitched-* DATERANGE class family
@@ -159,6 +159,7 @@ abu-adaptive-rc5.js text/javascript
         scope.WholeBreakSessionTypes = ['autoplay', 'picture-by-picture'];
         scope.AndroidBackups = true;// Fork (68.17.0, test; idea and measurement: Purple AdBlock 2.8.1, F-35, arthurbolsoni/Purple-adblock): also request 'site' and 'picture-by-picture' as Twitch's Android app ('site-android' right after autoplay, 'picture-by-picture-android' last). Opt-out: twitchAdSolutions_androidBackups=false
         scope.LiveMarkerBreakEnd = true;// Fork (68.19.0, from ryanbr 68.5.76): a poll counts as clean once Twitch's live marker follows the last ad and 4 live segments follow the held ad block, so a break ends ~20-30s sooner (its markers stay in the window that long). Opt-out: twitchAdSolutions_liveMarkerBreakEnd=false
+        scope.AbuAllowNativeAds = false;
         scope.BackupTokensSignedOut = true;// Fork (68.20.0, from ryanbr 68.5.124/68.5.126, ryanbr#370): backup tokens without the login, integrity token and session id, with their own device id; the page's own stream stays signed in. Opt-out: twitchAdSolutions_backupTokensSignedOut=false
         scope.SwitchBackupLogin = true;// Fork (68.21.0, idea: TTV-AB 35.0.0, GosuDRM/TTV-AB): when every backup of the stream's current kind (signed out / signed in) carries ads, the same search tries the other kind; a clean one becomes the stream's first choice. Field log 13.12. (v128): on one account every signed-out backup got its own ad while signed-in ones were clean. Opt-out: twitchAdSolutions_switchBackupLogin=false
         scope.SignedOutDeviceID = null;// Fork (68.20.0): random device id for signed-out backup tokens, made on first use, kept for the worker's lifetime
@@ -207,12 +208,12 @@ abu-adaptive-rc5.js text/javascript
         const types = ['site','popout','embed','mobile_web','site-android','site-PS4','autoplay','picture-by-picture','picture-by-picture-android','primary'];
         const codecs = ['avc','hevc','av1','unknown'];
         const reloads = ['early','post-ad','codec-swap','worker-recovery','untracked-ads','error-recovery','other'];
-        const kinds = ['capture-start','capture-end','route','worker-start','worker-end','worker-error','playlist','token-result','candidate','backup-commit','ad-state','break-summary','csai','vod','reload','reload-result','bridge','playback','playback-window','user-mark','reload-deferred','reload-settled','reload-retry','reload-cancelled','quality-probe','continuity-fallback','pause-recovery'];
+        const kinds = ['capture-start','capture-end','route','worker-start','worker-end','worker-error','playlist','token-result','candidate','backup-commit','ad-state','break-summary','csai','vod','reload','reload-result','bridge','playback','playback-window','user-mark','reload-deferred','reload-settled','reload-retry','reload-cancelled','quality-probe','continuity-fallback','pause-recovery','saturation-wait','saturation-probe','saturation-recovered'];
         if (!kinds.includes(kind) || !data || typeof data !== 'object') return null;
         const out = {};
         const nums = ['breakStartedAt','durationMs','elapsedMs','status','width','height','readyState','bufferMs','latencyMs','frameCount','droppedFrames','segments','liveSegments','nonLiveSegments','unknownTags','markerMask','stripped','tokenAttempts','cacheUses','switches','cleanCommits','firstCleanMs','contaminatedCandidates','cooldownSkips','allStrippedPolls','epoch','visibleSamples','hiddenSamples','pausedSamples','visibleUnpausedStallSampleMs','hiddenUnpausedStallSampleMs','pictureFrozenVisibleSampleMs','visibleAdvancingFramePairs','discontinuities','minVisibleHeight','maxVisibleHeight','playheadMs'];
         for (const key of nums) if (Number.isSafeInteger(data[key]) && data[key] >= 0 && data[key] <= Number.MAX_SAFE_INTEGER) out[key] = data[key];
-        const bools = ['hasAds','midroll','clean','rawAds','effectiveAds','changed','cached','signedOut','paused','hidden','seeking','muted','inBreak','success','lowTierSeen','dirtySeen','finalClean','preferred','allBackupsAdLaden','continuityFallback','userPauseIntent'];
+        const bools = ['hasAds','midroll','clean','rawAds','effectiveAds','changed','cached','signedOut','paused','hidden','seeking','muted','inBreak','success','lowTierSeen','dirtySeen','finalClean','preferred','allBackupsAdLaden','continuityFallback','userPauseIntent','saturationWait'];
         for (const key of bools) if (typeof data[key] === 'boolean') out[key] = data[key];
         if (kind === 'playback') {
             const validLatency = data.latencyValid === true && Number.isSafeInteger(data.latencyMs) && data.latencyMs >= 0 && data.latencyMs < 3600000;
@@ -230,7 +231,7 @@ abu-adaptive-rc5.js text/javascript
         if (['blocked','redirected','allowed','storage-unavailable'].includes(data.action)) out.action = data.action;
         if (['live','vod','other'].includes(data.routeType)) out.routeType = data.routeType;
         if (['ad start','ad end'].includes(data.label)) out.label = data.label;
-        if (['healthy-awaiting-signal','fresh-confirmation','fallback','timeout','rejected','accepted','stale','native-continuity','observed','attempted','cancelled'].includes(data.decision)) out.decision = data.decision;
+        if (['healthy-awaiting-signal','fresh-confirmation','fallback','timeout','rejected','accepted','stale','native-continuity','observed','attempted','cancelled','first-clean','confirmed','not-clean','waiting','incompatible'].includes(data.decision)) out.decision = data.decision;
         if (['manual','deadline','event','pagehide','capacity','stopped'].includes(data.trigger)) out.trigger = data.trigger;
         if (['ad-visible','black-screen','stutter','quality-drop','audio-problem','smooth'].includes(data.mark)) out.mark = data.mark;
         return out;
@@ -279,6 +280,156 @@ abu-adaptive-rc5.js text/javascript
         }
         postMessage({key:'UpdateAdBlockBanner',channel:info.ChannelName,breakStartedAt:id,isMidroll:info.IsMidroll,hasAds:true,isStrippingAdSegments:false,numStrippedAdSegments:info.NumStrippedAdSegments,activeBackupClean:false,allBackupsAdLaden:true,continuityFallback:true});
         return alignReturnFromBackup(shiftMediaSequence(native,info.ReturnSequenceOffset || 0),info);
+    }
+    // RC7: recheck existing sessions during saturation without blocking the player's poll.
+    // A single existing variant is checked per 3s, with a second advancing clean poll after 1s.
+    function abuSaturationTarget(master,res) {
+        if (typeof master!=='string' || !res || !res.Resolution) return null;
+        const family=videoCodecFamily(res.Codecs);
+        if (family==='unknown') return null;
+        const [w,h]=res.Resolution.split('x').map(Number);
+        if (!(w>0&&h>0)) return null;
+        let best=null,score=Infinity;
+        const lines=master.split(/\r?\n/);
+        for(let i=0;i<lines.length-1;i++){
+            if(!lines[i].startsWith('#EXT-X-STREAM-INF:'))continue;
+            let attrs;try{attrs=parseAttributes(lines[i]);}catch{continue;}
+            const url=lines[i+1].trim();
+            if(!/^https:\/\//i.test(url)||videoCodecFamily(attrs.CODECS)!==family)continue;
+            const [x,y]=String(attrs.RESOLUTION||'').split('x').map(Number);
+            if(!(x>0&&y>0))continue;
+            const rank=Math.abs(x*y-w*h)+(String(attrs['FRAME-RATE'])===String(res.FrameRate)?0:0.5);
+            if(rank<score){score=rank;best={url,area:x*y};}
+        }
+        return best;
+    }
+    function abuSaturationTargets(info,res) {
+        const result=[],seen=new Set(),signedOut=useSignedOutBackupToken(info);
+        const groups=[{cache:info.BackupEncodingsM3U8Cache,signedOut}];
+        if(mayTryOtherBackupLogin(info)&&info.ParkedBackupSessions?.encodings)groups.push({cache:info.ParkedBackupSessions.encodings,signedOut:!signedOut});
+        for(const g of groups)for(const type of ['site','popout','embed','site-android','site-PS4','mobile_web','autoplay','picture-by-picture','picture-by-picture-android']){
+            const master=g.cache?.[type],target=abuSaturationTarget(master,res);
+            if(!target||seen.has(target.url))continue;
+            seen.add(target.url);result.push({...target,type,master,cache:g.cache,signedOut:g.signedOut});
+        }
+        return result.sort((x,y)=>y.area-x.area);
+    }
+    function abuSaturationTargetCurrent(info,t) {
+        const active=useSignedOutBackupToken(info)===t.signedOut;
+        const cache=active?info.BackupEncodingsM3U8Cache:mayTryOtherBackupLogin(info)?info.ParkedBackupSessions?.encodings:null;
+        return cache===t.cache && cache?.[t.type]===t.master;
+    }
+    function abuSaturationClean(text) {
+        if(!abuNativeMediaPresent(text)||hasAdTags(text)||backupPlaylistHasAds(text))return false;
+        const titles=text.match(/^#EXTINF:[^\r\n]*$/gm)||[];
+        return titles.length>=2 && titles.every(t=>/,live\s*$/.test(t));
+    }
+    function abuSaturationState(info,url) {
+        let p=info.AbuSaturationProbe;
+        if(p&&p.id===info.AdBreakStartedAt&&p.url!==url&&p.busy)return p;
+        if(!p||p.id!==info.AdBreakStartedAt||p.url!==url){
+            p={id:info.AdBreakStartedAt,url,busy:false,lastAt:null,cursor:0,first:null,ready:null};
+            info.AbuSaturationProbe=p;
+        }
+        return p;
+    }
+    function abuSaturationActive(info,p) {
+        return info.IsShowingAd && info.AdBreakStartedAt===p.id && info.AbuContinuityBreak===p.id && info.AbuSaturationProbe===p;
+    }
+    function abuSaturationEvidence(p,t,text,now) {
+        if(!abuSaturationClean(text)){p.first=null;return 'not-clean';}
+        const shape=getBackupSequenceOffset(text,text);
+        if(!shape.valid){p.first=null;return 'incompatible';}
+        const q=shape.backupInfo,prior=p.first;
+        if(prior&&prior.target.url===t.url&&prior.target.cache===t.cache&&prior.target.master===t.master&&prior.target.signedOut===t.signedOut&&now>=prior.at&&now-prior.at<=8000){
+            if(q.newest>prior.newest&&q.last>prior.last){p.first=null;p.ready={target:t,text,at:now};return 'confirmed';}
+            if(q.newest===prior.newest&&q.last===prior.last&&now-prior.at<5000)return 'first-clean';
+            p.first=null;return 'not-clean';
+        }
+        p.first={target:t,at:now,newest:q.newest,last:q.last};
+        return 'first-clean';
+    }
+    function abuSaturationSchedule(info,p,res,fetcher,now) {
+        if(p.busy||p.ready||!abuSaturationActive(info,p))return false;
+        if(p.lastAt!==null&&(now<p.lastAt||now-p.lastAt<(p.first?1000:3000)))return false;
+        const targets=abuSaturationTargets(info,res);
+        if(!targets.length)return false;
+        let t=p.first&&targets.find(x=>x.url===p.first.target.url&&x.cache===p.first.target.cache&&x.master===p.first.target.master&&x.signedOut===p.first.target.signedOut);
+        if(!t){p.first=null;t=targets[p.cursor++%targets.length];}
+        p.busy=true;p.lastAt=now;
+        if(info.AbuBreakMetrics)info.AbuBreakMetrics.cacheUses++;
+        Promise.resolve().then(()=>abuQualityProbeFetch(fetcher,t.url,450)).then(response=>{
+            if(!abuSaturationActive(info,p)||!abuSaturationTargetCurrent(info,t))return;
+            const decision=response?.text?abuSaturationEvidence(p,t,response.text,Date.now()):'timeout';
+            if(!response?.text)p.first=null;
+            abuDiagWorkerEvent('saturation-probe',{channel:info.ChannelName,breakStartedAt:p.id,candidate:t.type,cached:true,signedOut:t.signedOut,clean:decision==='first-clean'||decision==='confirmed',success:decision==='confirmed',decision});
+        }).catch(()=>{p.first=null;}).finally(()=>{p.busy=false;});
+        return true;
+    }
+    function abuSaturationCommit(info,p,native,now) {
+        const ready=p.ready;
+        if(!ready)return null;
+        p.ready=null;
+        const t=ready.target;
+        if(!abuSaturationActive(info,p)||!abuSaturationTargetCurrent(info,t)||now<ready.at||now-ready.at>3500||!abuSaturationClean(ready.text))return null;
+        const shifted=shiftMediaSequence(native,info.ReturnSequenceOffset||0);
+        const alignment=getBackupSequenceOffset(shifted,ready.text);
+        if(!AlignBackupSequence||!alignment.valid||Math.abs(alignment.nativeInfo.newest-alignment.backupInfo.newest)>8000||alignment.backupInfo.last+alignment.offset<0)return null;
+        const result=shiftMediaSequence(ready.text,alignment.offset);
+        if(!abuSaturationClean(result))return null;
+        if(useSignedOutBackupToken(info)!==t.signedOut)switchBackupLogin(info);
+        if(useSignedOutBackupToken(info)!==t.signedOut)return null;
+        info.AbuContinuityBreak=0;info.AbuSaturationProbe=null;info.AbuSaturationGeneration=(info.AbuSaturationGeneration||0)+1;
+        info.AllBackupsAdLaden=false;info.ActiveBackupWasClean=true;info.ActiveBackupPlayerType=t.type;info.ActiveBackupSignedOut=t.signedOut;
+        info.LastCommittedBackupPlayerType=t.type;info.BackupSequenceOffset=alignment.offset;info.ConsecutiveAllStrippedPolls=0;info.IsStrippingAdSegments=false;
+        info.LastServedBackupM3U8=result;info.LastServedBackupType=t.type;
+        if(info.BackupSessionAdSince)delete info.BackupSessionAdSince[t.type];
+        if(info.AbuBreakMetrics)abuObserveBackup(info.AbuBreakMetrics,t.type,true,true,now);
+        abuDiagWorkerEvent('saturation-recovered',{channel:info.ChannelName,breakStartedAt:p.id,candidate:t.type,signedOut:t.signedOut,clean:true,success:true,decision:'confirmed'});
+        abuDiagWorkerEvent('backup-commit',{channel:info.ChannelName,breakStartedAt:p.id,candidate:t.type,clean:true,changed:true});
+        postMessage({key:'UpdateAdBlockBanner',channel:info.ChannelName,breakStartedAt:p.id,isMidroll:info.IsMidroll,hasAds:true,isStrippingAdSegments:false,numStrippedAdSegments:info.NumStrippedAdSegments,activeBackupPlayerType:t.type,activeBackupClean:true,allBackupsAdLaden:false,continuityFallback:false,saturationWait:false});
+        return result;
+    }
+    function abuSaturationWait(info,native,url) {
+        // Strict mode: never deliberately restore ad segment URIs. Strip LL-HLS hints and parts too.
+        const shifted=alignReturnFromBackup(shiftMediaSequence(native,info.ReturnSequenceOffset||0),info);
+        const now=Date.now();
+        const safe=shifted.split(/\r?\n/).filter(line=>{
+            const t=line.trim();
+            if(!/^#EXT-X-(?:PART:|PRELOAD-HINT:|TWITCH-PREFETCH:)/.test(t))return true;
+            const raw=t.startsWith('#EXT-X-TWITCH-PREFETCH:')?t.slice(23).trim():t.match(/URI="([^"]+)"/)?.[1];
+            if(raw){AdSegmentCache.set(raw,now);try{AdSegmentCache.set(new URL(raw,url).href,now);}catch{}}
+            return false;
+        }).join('\n');
+        const lines=safe.split(/\r?\n/);
+        for(let i=0;i<lines.length-1;i++)if(/^#EXTINF:/.test(lines[i])&&!/,live\s*$/.test(lines[i])){
+            const raw=lines[i+1].trim();if(raw&&!raw.startsWith('#')){
+                AdSegmentCache.set(raw,now);try{AdSegmentCache.set(new URL(raw,url).href,now);}catch{}
+            }
+        }
+        const result=stripAdSegments(safe,false,info);
+        postMessage({key:'UpdateAdBlockBanner',channel:info.ChannelName,breakStartedAt:info.AdBreakStartedAt,isMidroll:info.IsMidroll,hasAds:true,isStrippingAdSegments:true,numStrippedAdSegments:info.NumStrippedAdSegments,activeBackupClean:false,allBackupsAdLaden:true,continuityFallback:false,saturationWait:true});
+        return result;
+    }
+    function abuSaturationPlayback(info,native,url,fetcher) {
+        const id=info.AdBreakStartedAt,now=Date.now();
+        if(info.AbuContinuityBreak!==id){
+            info.AbuContinuityBreak=id;info.AbuSaturationUsed=true;info.AbuSaturationGeneration=(info.AbuSaturationGeneration||0)+1;
+            info.AbuSaturationProbe=null;
+            abuDiagWorkerEvent('saturation-wait',{channel:info.ChannelName,breakStartedAt:id,saturationWait:!AbuAllowNativeAds,decision:'waiting',allBackupsAdLaden:true});
+        }
+        info.AllBackupsAdLaden=true;info.ActiveBackupWasClean=false;
+        const p=abuSaturationState(info,url);
+        if(p.url===url&&AlignBackupSequence&&SimulatedAdsDepth===0){
+            const recovered=abuSaturationCommit(info,p,native,now);
+            if(recovered)return recovered;
+            abuSaturationSchedule(info,p,info.Urls[url],fetcher,now);
+        }
+        if(AbuAllowNativeAds){
+            if(!info.AbuContinuityUsed)abuDiagWorkerEvent('continuity-fallback',{channel:info.ChannelName,breakStartedAt:id,continuityFallback:true,decision:'native-continuity',allBackupsAdLaden:true});
+            info.AbuContinuityUsed=true;return abuNativeContinuity(info,native,url);
+        }
+        return abuSaturationWait(info,native,url);
     }
     function abuIsSourceTier(type) {
         return ['site','popout','embed','site-android'].includes(type);
@@ -592,6 +743,7 @@ abu-adaptive-rc5.js text/javascript
         playerBufferState.inAdBreak = false;
         playerBufferState.allBackupsAdLaden = false;
         playerBufferState.abuContinuityFallback = false;
+        playerBufferState.abuSaturationWait=false;
         playerBufferState.abuLastPlaying = null;
         playerBufferState.abuStarvedPause = null;
         playerBufferState.position = 0;
@@ -627,7 +779,7 @@ abu-adaptive-rc5.js text/javascript
         if (abuHistory.some(r => r.channel === value.channel && r.startedAt === value.startedAt)) return false;
         const n = v => Number.isSafeInteger(v) && v >= 0 ? v : 0;
         const type = ['site','popout','embed','mobile_web','site-android','site-PS4','autoplay','picture-by-picture','picture-by-picture-android'].includes(value.finalType) ? value.finalType : null;
-        abuHistory.push({ channel: value.channel, startedAt: value.startedAt, midroll: value.midroll === true, durationMs: n(value.durationMs), stripped: n(value.stripped), tokenAttempts: n(value.tokenAttempts), switches: n(value.switches), cleanCommits: n(value.cleanCommits), firstCleanMs: Number.isSafeInteger(value.firstCleanMs) && value.firstCleanMs >= 0 ? value.firstCleanMs : null, preferred: value.preferred === true, finalType: type, finalClean: value.finalClean === true, lowTierSeen: value.lowTierSeen === true, dirtySeen: value.dirtySeen === true, dirtyCommits: n(value.dirtyCommits), cleanToDirty: n(value.cleanToDirty), cacheUses: n(value.cacheUses), contaminatedCandidates: n(value.contaminatedCandidates), cooldownSkips: n(value.cooldownSkips), allStrippedPolls: n(value.allStrippedPolls), continuityFallback:value.continuityFallback===true });
+        abuHistory.push({ channel: value.channel, startedAt: value.startedAt, midroll: value.midroll === true, durationMs: n(value.durationMs), stripped: n(value.stripped), tokenAttempts: n(value.tokenAttempts), switches: n(value.switches), cleanCommits: n(value.cleanCommits), firstCleanMs: Number.isSafeInteger(value.firstCleanMs) && value.firstCleanMs >= 0 ? value.firstCleanMs : null, preferred: value.preferred === true, finalType: type, finalClean: value.finalClean === true, lowTierSeen: value.lowTierSeen === true, dirtySeen: value.dirtySeen === true, dirtyCommits: n(value.dirtyCommits), cleanToDirty: n(value.cleanToDirty), cacheUses: n(value.cacheUses), contaminatedCandidates: n(value.contaminatedCandidates), cooldownSkips: n(value.cooldownSkips), allStrippedPolls: n(value.allStrippedPolls), continuityFallback:value.continuityFallback===true,saturationWait:value.saturationWait===true });
         if (abuHistory.length > 40) abuHistory.shift();
         abuDiagEvent('break-summary',{...abuHistory[abuHistory.length-1],breakStartedAt:value.startedAt});
         return true;
@@ -638,7 +790,7 @@ abu-adaptive-rc5.js text/javascript
         const csai = Object.values(csaiRequestCounts).reduce((a,b) => ({ during: a.during + b.inBreak, outside: a.outside + b.noBreak }), {during:0,outside:0});
         let resolution = null;
         try { const v = abuDiagnosticVideo(); if (v && v.videoWidth > 0 && v.videoHeight > 0) resolution = { width: v.videoWidth, height: v.videoHeight }; } catch {}
-        return { version: '1.0.0-rc.6', scope: 'page / last 40 completed breaks', completedBreaks: abuHistory.length, tokenAttempts: sum('tokenAttempts'), cacheUses: sum('cacheUses'), contaminatedCandidates: sum('contaminatedCandidates'), cooldownSkips: sum('cooldownSkips'), switches: sum('switches'), stripped: sum('stripped'), preferredBreaks: abuHistory.filter(r => r.preferred).length, csaiRequestsSincePageLoad: csai, currentResolution: resolution, sessionSincePageLoad: {epoch: abuSession.epoch, staleSignals: abuSession.staleSignals, staleSummaries: abuSession.staleSummaries, cancelledDiagnostics: abuSession.cancelledDiagnostics, workerTerminations: abuSession.workerTerminations}, reloadKindsSincePageLoad: {...abuReloadKinds}, lifecycleSincePageLoad: {...abuLifecycle}, vodSincePageLoad: {...abuVod}, recoverySincePageLoad: {...abuRecovery}, csaiByTransport: Object.fromEntries(Object.entries(abuCsaiTransport).map(([k,v]) => [k,{...v}])), playbackSamples: abuPlayback.map(r => ({...r})), breaks: abuHistory.map(r => ({...r})) };
+        return { version: '1.0.0-rc.7', scope: 'page / last 40 completed breaks', completedBreaks: abuHistory.length, tokenAttempts: sum('tokenAttempts'), cacheUses: sum('cacheUses'), contaminatedCandidates: sum('contaminatedCandidates'), cooldownSkips: sum('cooldownSkips'), switches: sum('switches'), stripped: sum('stripped'), preferredBreaks: abuHistory.filter(r => r.preferred).length, csaiRequestsSincePageLoad: csai, currentResolution: resolution, sessionSincePageLoad: {epoch: abuSession.epoch, staleSignals: abuSession.staleSignals, staleSummaries: abuSession.staleSummaries, cancelledDiagnostics: abuSession.cancelledDiagnostics, workerTerminations: abuSession.workerTerminations}, reloadKindsSincePageLoad: {...abuReloadKinds}, lifecycleSincePageLoad: {...abuLifecycle}, vodSincePageLoad: {...abuVod}, recoverySincePageLoad: {...abuRecovery}, csaiByTransport: Object.fromEntries(Object.entries(abuCsaiTransport).map(([k,v]) => [k,{...v}])), playbackSamples: abuPlayback.map(r => ({...r})), breaks: abuHistory.map(r => ({...r})) };
     }
     window.abuStats = Object.freeze({ snapshot: abuSnapshot, clearHistory: () => { abuHistory.length = 0; abuPlayback.length = 0; } });
     const abuDiagState = { active: false, armed: false, armedAt: null, startedAt: 0, deadline: 0, minutes: 5, captureTrigger:'manual', autoDownload: true, timer: null, deadlineTimer:null, downloadAttempted:false, downloadRequested:false, events: [], dropped: 0, lastSampleAt: 0, lastReport: null, startSnapshot: null };
@@ -722,7 +874,7 @@ abu-adaptive-rc5.js text/javascript
             try { for(let i=0;i<v.buffered.length;i++) if(v.buffered.start(i)<=v.currentTime && v.buffered.end(i)>=v.currentTime) { buffer=Math.round((v.buffered.end(i)-v.currentTime)*1000); break; } } catch {}
             const reading = abuDiagLatencyReading(v, abuDiagRoute().routeType === 'live', playerForMonitoringBuffering?.player);
             latency = reading.ms;
-            abuDiagEvent('playback',{width:v.videoWidth,height:v.videoHeight,readyState:v.readyState,paused:v.paused,hidden:isDocumentHidden() && document.pictureInPictureElement!==v,seeking:v.seeking,muted:v.muted,inBreak:playerBufferState.inAdBreak,frameCount:frames,droppedFrames:dropped,bufferMs:buffer,latencyMs:latency,latencyValid:latency!==null,latencySource:reading.source,playheadMs:Math.round(v.currentTime*1000),userPauseIntent:!!playerBufferState.userPauseIntent,continuityFallback:!!playerBufferState.abuContinuityFallback});
+            abuDiagEvent('playback',{width:v.videoWidth,height:v.videoHeight,readyState:v.readyState,paused:v.paused,hidden:isDocumentHidden() && document.pictureInPictureElement!==v,seeking:v.seeking,muted:v.muted,inBreak:playerBufferState.inAdBreak,frameCount:frames,droppedFrames:dropped,bufferMs:buffer,latencyMs:latency,latencyValid:latency!==null,latencySource:reading.source,playheadMs:Math.round(v.currentTime*1000),userPauseIntent:!!playerBufferState.userPauseIntent,continuityFallback:!!playerBufferState.abuContinuityFallback,saturationWait:!!playerBufferState.abuSaturationWait});
         } catch {}
     }
     function abuDiagSnapshot() { try { return abuSnapshot(); } catch { return null; } }
@@ -740,7 +892,7 @@ abu-adaptive-rc5.js text/javascript
         return result;
     }
     function abuDiagMakeReport(trigger) {
-        return {schema:'abu-diagnostics/1',version:'1.0.0-rc.6',startedAt:abuDiagState.startedAt,endedAt:trigger==='deadline'?abuDiagState.deadline:Date.now(),finalizedAt:abuDiagState.active?null:Date.now(),deadlineAt:abuDiagState.deadline,elapsedMs:Math.max(0,Math.min(Date.now(),abuDiagState.deadline)-abuDiagState.startedAt),deadlineDelayMs:trigger==='deadline'?Math.max(0,Date.now()-abuDiagState.deadline):null,captureTrigger:abuDiagState.captureTrigger,complete:trigger==='deadline'&&!abuDiagState.active,reportState:abuDiagState.active?'partial':'final',plannedMinutes:abuDiagState.minutes,trigger,droppedEvents:abuDiagState.dropped,events:abuDiagState.events.map(e=>({...e})),candidateSummary:abuDiagCandidateSummary(abuDiagState.events),startSnapshot:abuDiagState.startSnapshot,endSnapshot:abuDiagSnapshot(),notes:['Local diagnostic only.','No raw request URLs, headers, bodies, tokens or cookies collected by this recorder.','Playback samples are not proof of ad visibility; latencyMs is server-to-player IVS latency when latencySource=ivs, or a bounded seekable-edge estimate when latencySource=seekable; null means unavailable. These are different measurements.','Worker detail starts when enabled; early events before arming trigger may be absent.','Timers and sampling may be delayed in hidden tabs.']};
+        return {schema:'abu-diagnostics/1',version:'1.0.0-rc.7',startedAt:abuDiagState.startedAt,endedAt:trigger==='deadline'?abuDiagState.deadline:Date.now(),finalizedAt:abuDiagState.active?null:Date.now(),deadlineAt:abuDiagState.deadline,elapsedMs:Math.max(0,Math.min(Date.now(),abuDiagState.deadline)-abuDiagState.startedAt),deadlineDelayMs:trigger==='deadline'?Math.max(0,Date.now()-abuDiagState.deadline):null,captureTrigger:abuDiagState.captureTrigger,complete:trigger==='deadline'&&!abuDiagState.active,reportState:abuDiagState.active?'partial':'final',plannedMinutes:abuDiagState.minutes,trigger,droppedEvents:abuDiagState.dropped,events:abuDiagState.events.map(e=>({...e})),candidateSummary:abuDiagCandidateSummary(abuDiagState.events),startSnapshot:abuDiagState.startSnapshot,endSnapshot:abuDiagSnapshot(),notes:['Local diagnostic only.','No raw request URLs, headers, bodies, tokens or cookies collected by this recorder.','Playback samples are not proof of ad visibility; latencyMs is server-to-player IVS latency when latencySource=ivs, or a bounded seekable-edge estimate when latencySource=seekable; null means unavailable. These are different measurements.','Worker detail starts when enabled; early events before arming trigger may be absent.','Timers and sampling may be delayed in hidden tabs.']};
     }
     function abuDiagDownload(report) {
         if (!report) return false;
@@ -1066,6 +1218,17 @@ abu-adaptive-rc5.js text/javascript
                     ${abuNativeMediaPresent.toString()}
                     ${abuShouldYield.toString()}
                     ${abuNativeContinuity.toString()}
+                    ${abuSaturationTarget.toString()}
+                    ${abuSaturationTargets.toString()}
+                    ${abuSaturationTargetCurrent.toString()}
+                    ${abuSaturationClean.toString()}
+                    ${abuSaturationState.toString()}
+                    ${abuSaturationActive.toString()}
+                    ${abuSaturationEvidence.toString()}
+                    ${abuSaturationSchedule.toString()}
+                    ${abuSaturationCommit.toString()}
+                    ${abuSaturationWait.toString()}
+                    ${abuSaturationPlayback.toString()}
                     ${abuIsSourceTier.toString()}
                     ${abuQualityProbeCandidate.toString()}
                     ${abuQualityProbeFetch.toString()}
@@ -1092,6 +1255,7 @@ abu-adaptive-rc5.js text/javascript
                     PictureByPictureBackup = ${PictureByPictureBackup};
                     AndroidBackups = ${AndroidBackups};
                     LiveMarkerBreakEnd = ${LiveMarkerBreakEnd};
+                    AbuAllowNativeAds = ${AbuAllowNativeAds};
                     BackupTokensSignedOut = ${BackupTokensSignedOut};
                     SwitchBackupLogin = ${SwitchBackupLogin};
                     KeepBackupSessions = ${KeepBackupSessions};
@@ -1213,7 +1377,7 @@ abu-adaptive-rc5.js text/javascript
                     if (e.data.key == 'UpdateAdBlockBanner') {
                         abuNoteTrackedBackup(this,e.data,Date.now());
                         if (e.data.hasAds) abuDiagTrigger();
-                        if (e.data.hasAds || playerBufferState.inAdBreak) abuDiagEvent('ad-state',{channel:e.data.channel,breakStartedAt:e.data.breakStartedAt,hasAds:!!e.data.hasAds,midroll:!!e.data.isMidroll,stripped:e.data.numStrippedAdSegments,candidate:e.data.activeBackupPlayerType,allBackupsAdLaden:!!e.data.allBackupsAdLaden,continuityFallback:!!e.data.continuityFallback});
+                        if (e.data.hasAds || playerBufferState.inAdBreak) abuDiagEvent('ad-state',{channel:e.data.channel,breakStartedAt:e.data.breakStartedAt,hasAds:!!e.data.hasAds,midroll:!!e.data.isMidroll,stripped:e.data.numStrippedAdSegments,candidate:e.data.activeBackupPlayerType,allBackupsAdLaden:!!e.data.allBackupsAdLaden,continuityFallback:!!e.data.continuityFallback,saturationWait:!!e.data.saturationWait});
                         updateAdblockBanner(e.data);
                         // Track backup stream switches (start and end of ad break)
                         if (e.data.hasAds !== !!playerBufferState.inAdBreak) {
@@ -1227,6 +1391,7 @@ abu-adaptive-rc5.js text/javascript
                         playerBufferState.inAdBreak = !!e.data.hasAds;
                         playerBufferState.allBackupsAdLaden = !!e.data.hasAds && e.data.allBackupsAdLaden === true;
                         playerBufferState.abuContinuityFallback = !!e.data.hasAds && e.data.continuityFallback === true;
+                        playerBufferState.abuSaturationWait=!!e.data.hasAds && e.data.saturationWait===true;
                         // Clear drift catch-up when ads start — don't run 1.1x during ad handling
                         if (e.data.hasAds) abuStopDrift();
                     } else if (e.data.key === 'AbuBreakSummary') {
@@ -2313,7 +2478,7 @@ abu-adaptive-rc5.js text/javascript
                     textStr = textStr.replace(/^#EXT-X-START:[^\n]*\n?/gm, '');
                 }
                 const heldAt = Date.now();
-                if (streamInfo.AbuContinuityBreak !== streamInfo.AdBreakStartedAt) {
+                if (!AbuAllowNativeAds || streamInfo.AbuContinuityBreak !== streamInfo.AdBreakStartedAt) {
                     for (const heldUrl of getHeldAdSegmentUrls(textStr)) AdSegmentCache.set(heldUrl, heldAt);
                 }
                 streamInfo.LiveMarkerCleanPolls++;
@@ -2384,6 +2549,8 @@ abu-adaptive-rc5.js text/javascript
                 streamInfo.AdBreakStartedAt = Date.now();
                 if (streamInfo.IsMidroll) streamInfo.AbuMidrollCount++;
                 streamInfo.AbuContinuityBreak = 0;
+                streamInfo.AbuContinuityUsed=false;streamInfo.AbuSaturationUsed=false;streamInfo.AbuSaturationProbe=null;
+                streamInfo.AbuSaturationGeneration=(streamInfo.AbuSaturationGeneration||0)+1;
                 streamInfo.AbuBreakMetrics = { midroll: !!streamInfo.IsMidroll, startedAt: streamInfo.AdBreakStartedAt, tokenAttempts: 0, switches: 0, cleanCommits: 0, firstCleanMs: null, preferred: false, lowTierSeen: false, dirtySeen: false, dirtyCommits: 0, cleanToDirty: 0, lastClean: null, cacheUses: 0, contaminatedCandidates: 0, cooldownSkips: 0 };
                 streamInfo.BackupLoginModeAtBreakStart = streamInfo.SignedInBackupMode;// Fork (68.21.1)
                 const podLengthMatch = textStr.match(/X-TV-TWITCH-AD-POD-LENGTH="(\d+)"/);
@@ -2408,9 +2575,9 @@ abu-adaptive-rc5.js text/javascript
                     isStrippingAdSegments: false
                 });
             }
-            // Latched continuity: no further backup searches for this break.
+            // During saturation, recheck existing sessions without a full search on every poll.
             if (streamInfo.AbuContinuityBreak === streamInfo.AdBreakStartedAt && abuNativeMediaPresent(abuNativeInput)) {
-                return abuNativeContinuity(streamInfo,abuNativeInput,url);
+                return abuSaturationPlayback(streamInfo,abuNativeInput,url,realFetch);
             }
             // Spoof ad-completion every ad-laden poll (not just break-start). Multi-ad
             // pods surface one ad per poll; notifyAdComplete dedups via SpoofedAdIds.
@@ -2554,6 +2721,7 @@ abu-adaptive-rc5.js text/javascript
             const backupSearchStart = Date.now();
             const abuSearchMetrics = streamInfo.AbuBreakMetrics;
             const abuSearchBreakId = streamInfo.AdBreakStartedAt;
+            const abuSearchGeneration=streamInfo.AbuSaturationGeneration||0;
             let backupColdTokenFetches = 0;// diag: cold-cache token round-trips this backup search (0 = warm — encodings cache hit)
             let backupPlayerType = null;
             let backupM3u8 = null;
@@ -3041,9 +3209,13 @@ abu-adaptive-rc5.js text/javascript
             // here to discard stale results.
             // Prevent late commits after a route/break transition or after continuity latched.
             if (!streamInfo.IsShowingAd || streamInfo.AdBreakStartedAt !== abuSearchBreakId) return textStr;
+            if ((streamInfo.AbuSaturationGeneration||0)!==abuSearchGeneration && streamInfo.AbuContinuityBreak!==abuSearchBreakId) {
+                if (streamInfo.ActiveBackupWasClean && streamInfo.LastServedBackupM3U8 && abuSaturationClean(streamInfo.LastServedBackupM3U8)) return streamInfo.LastServedBackupM3U8;
+                return stripAdSegments(textStr,false,streamInfo);
+            }
             if (SimulatedAdsDepth === 0 && abuNativeMediaPresent(abuNativeInput) &&
                 (streamInfo.AbuContinuityBreak === abuSearchBreakId || (rawAdTags && abuShouldYield(streamInfo,abuNativeInput,backupM3u8,SimulatedAdsDepth)))) {
-                return abuNativeContinuity(streamInfo,abuNativeInput,url);
+                return abuSaturationPlayback(streamInfo,abuNativeInput,url,realFetch);
             }
             // ABU: reject an unverifiable first switch rather than jumping into an unrelated timeline.
             if (backupM3u8 && streamInfo.IsShowingAd && AlignBackupSequence && !streamInfo.LastServedBackupM3U8) {
@@ -3271,7 +3443,7 @@ abu-adaptive-rc5.js text/javascript
                 const abuCompleted = streamInfo.AbuBreakMetrics;
                 if (abuCompleted) {
                     abuRememberSource(streamInfo, Date.now(), hasLiveSegments);
-                    postMessage({ key: 'AbuBreakSummary', value: { channel: streamInfo.ChannelName, startedAt: abuCompleted.startedAt, midroll: abuCompleted.midroll, durationMs: Math.max(0, Date.now() - abuCompleted.startedAt), stripped: streamInfo.NumStrippedAdSegments, tokenAttempts: abuCompleted.tokenAttempts, switches: abuCompleted.switches, cleanCommits: abuCompleted.cleanCommits, firstCleanMs: abuCompleted.firstCleanMs, preferred: abuCompleted.preferred, finalType: streamInfo.LastCommittedBackupPlayerType, finalClean: streamInfo.ActiveBackupWasClean === true, lowTierSeen: abuCompleted.lowTierSeen, dirtySeen: abuCompleted.dirtySeen, dirtyCommits: abuCompleted.dirtyCommits, cleanToDirty: abuCompleted.cleanToDirty, cacheUses: abuCompleted.cacheUses, contaminatedCandidates: abuCompleted.contaminatedCandidates, cooldownSkips: abuCompleted.cooldownSkips, allStrippedPolls: streamInfo.TotalAllStrippedPolls || 0, continuityFallback:streamInfo.AbuContinuityBreak === abuCompleted.startedAt } });
+                    postMessage({ key: 'AbuBreakSummary', value: { channel: streamInfo.ChannelName, startedAt: abuCompleted.startedAt, midroll: abuCompleted.midroll, durationMs: Math.max(0, Date.now() - abuCompleted.startedAt), stripped: streamInfo.NumStrippedAdSegments, tokenAttempts: abuCompleted.tokenAttempts, switches: abuCompleted.switches, cleanCommits: abuCompleted.cleanCommits, firstCleanMs: abuCompleted.firstCleanMs, preferred: abuCompleted.preferred, finalType: streamInfo.LastCommittedBackupPlayerType, finalClean: streamInfo.ActiveBackupWasClean === true, lowTierSeen: abuCompleted.lowTierSeen, dirtySeen: abuCompleted.dirtySeen, dirtyCommits: abuCompleted.dirtyCommits, cleanToDirty: abuCompleted.cleanToDirty, cacheUses: abuCompleted.cacheUses, contaminatedCandidates: abuCompleted.contaminatedCandidates, cooldownSkips: abuCompleted.cooldownSkips, allStrippedPolls: streamInfo.TotalAllStrippedPolls || 0, continuityFallback:streamInfo.AbuContinuityUsed===true,saturationWait:streamInfo.AbuSaturationUsed===true&&!streamInfo.AbuContinuityUsed } });
                     streamInfo.AbuBreakMetrics = null;
                 }
                 const hadStrippedSegments = streamInfo.NumStrippedAdSegments > 0;
@@ -3293,6 +3465,7 @@ abu-adaptive-rc5.js text/javascript
                 }
                 streamInfo.IsShowingAd = false;
                 streamInfo.AbuContinuityBreak = 0;
+                streamInfo.AbuSaturationProbe=null;
                 streamInfo.IsStrippingAdSegments = false;
                 streamInfo.NumStrippedAdSegments = 0;
                 streamInfo.ActiveBackupPlayerType = null;
@@ -3431,7 +3604,8 @@ abu-adaptive-rc5.js text/javascript
             activeBackupPlayerType: streamInfo.ActiveBackupPlayerType,
             activeBackupClean: !!servedBackupType && streamInfo.ActiveBackupWasClean === true,
             allBackupsAdLaden: streamInfo.IsShowingAd && streamInfo.AllBackupsAdLaden === true,
-            continuityFallback:streamInfo.IsShowingAd && streamInfo.AbuContinuityBreak === streamInfo.AdBreakStartedAt
+            continuityFallback:AbuAllowNativeAds && streamInfo.IsShowingAd && streamInfo.AbuContinuityBreak === streamInfo.AdBreakStartedAt,
+            saturationWait:!AbuAllowNativeAds && streamInfo.IsShowingAd && streamInfo.AbuContinuityBreak===streamInfo.AdBreakStartedAt
         });
         if (servedBackupType) {
             streamInfo.LastServedBackupM3U8 = textStr;
@@ -4179,7 +4353,7 @@ abu-adaptive-rc5.js text/javascript
     }
     function abuIsStarvedPause(video, state, now, visible, epoch) {
         const prior=state.abuLastPlaying;
-        return !!(visible && state.inAdBreak && prior && prior.video===video && prior.epoch===epoch &&
+        return !!((visible || (prior?.hidden===true && prior.inputAt===(state.lastUserInputAt||0))) && state.inAdBreak && prior && prior.video===video && prior.epoch===epoch &&
             now>=prior.at && now-prior.at<=3000 && now-(state.lastUserInputAt||0)>3000 &&
             video.paused && !video.ended && !video.seeking && video.readyState<3);
     }
@@ -4232,7 +4406,7 @@ abu-adaptive-rc5.js text/javascript
                 }
                 if (video) {
                     const now=Date.now(),visible=!isDocumentHidden();
-                    if (visible && !video.paused && !video.ended && video.readyState>=3) playerBufferState.abuLastPlaying={video,epoch:abuSession.epoch,at:now};
+                    if (!video.paused && !video.ended && video.readyState>=3) playerBufferState.abuLastPlaying={video,epoch:abuSession.epoch,at:now,hidden:!visible,inputAt:playerBufferState.lastUserInputAt||0};
                     const pending=playerBufferState.abuStarvedPause;
                     const decision=abuResumeDecision(pending,video,playerBufferState,now,visible,abuSession.epoch);
                     if (decision==='cancelled' || decision==='attempted') {
@@ -4642,6 +4816,7 @@ abu-adaptive-rc5.js text/javascript
     // stays black (field log #36: ~60s at a preroll); say so instead of a plain "Blocking ads (embed)".
     function adblockBannerText(data) {
         if (data.continuityFallback) return 'ABU · Continuidad prioritaria: puede aparecer publicidad';
+        if (data.saturationWait) return 'ABU · Buscando señal limpia; puede haber una espera';
         if (data.allBackupsAdLaden) {
             return 'ABU · Esperando una señal sin publicidad';
         }
@@ -5380,6 +5555,7 @@ abu-adaptive-rc5.js text/javascript
     }
     declareOptions(window);
     try {
+        AbuAllowNativeAds = localStorage.getItem('abu_allow_ads_on_saturation') === 'true';
         const lsReloadAfterAd = localStorage.getItem('twitchAdSolutions_reloadPlayerAfterAd');
         if (lsReloadAfterAd !== null) {
             ReloadPlayerAfterAd = lsReloadAfterAd === 'true';
